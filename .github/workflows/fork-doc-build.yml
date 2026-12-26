@@ -1,0 +1,26 @@
+name: Validate English course documentation
+on:
+  push:
+    branches: ['tmp/ci-*']
+permissions:
+  contents: read
+jobs:
+  docs:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: course
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: huggingface/doc-builder
+          ref: 9fc8a41d7729c424fdb2192f2f85ff63102ec9a3
+          path: doc-builder
+          persist-credentials: false
+      - uses: actions/setup-python@e9aba2c848f5ebd159c070c61ea2c4e2b122355e
+        with:
+          python-version: '3.11'
+      - run: python -m pip install ./doc-builder
+      - run: doc-builder build audio-course course/chapters/en --build_dir build --not_python_module --language en
